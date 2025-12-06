@@ -52,14 +52,14 @@ public class BuildTaskRecoveryService {
             markTaskAsFailed(task, "系统重启导致任务中断，请重新发起构建");
         }
 
-        // 2. 查找所有 PENDING 状态的任务（可能队列丢失）
+        // 2. 查找所有 PENDING 状态的任务并执行（可能因重启导致队列丢失）
         List<BuildTask> pendingTasks = buildTaskMapper.selectList(
                 new LambdaQueryWrapper<BuildTask>()
                         .eq(BuildTask::getStatus, BuildTask.Status.PENDING)
-                        .lt(BuildTask::getCreatedAt, LocalDateTime.now().minusMinutes(5)));
+                        .orderByAsc(BuildTask::getCreatedAt));
 
         for (BuildTask task : pendingTasks) {
-            log.warn("发现滞留的待处理任务: taskId={}, appId={}, 重新加入队列", task.getId(), task.getAppId());
+            log.info("恢复执行待处理任务: taskId={}, appId={}", task.getId(), task.getAppId());
             resubmitTask(task);
         }
 
