@@ -1,0 +1,19 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 基础主题 -->
+    <style name="Theme.FlashPack" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#00D9FF</item>
+        <item name="colorPrimaryVariant">#0077FF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#00FF88</item>
+        <item name="colorSecondaryVariant">#00CC6F</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- 启动页主题 -->
+    <style name="Theme.FlashPack.Splash" parent="Theme.FlashPack">
+        <item name="android:windowBackground">#1A1A2E</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

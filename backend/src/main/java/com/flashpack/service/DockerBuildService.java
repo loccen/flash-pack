@@ -79,7 +79,40 @@ public class DockerBuildService {
         redisTemplate.opsForList().rightPush(BUILD_QUEUE_KEY, task.getId().toString());
         log.info("构建任务已加入队列: taskId={}, appId={}", task.getId(), appInfo.getId());
 
+        // 异步启动消费
+        processNextTask();
+
         return task.getId();
+    }
+
+    /**
+     * 处理下一个任务（异步）
+     */
+    @Async
+    public void processNextTask() {
+        String taskIdStr = redisTemplate.opsForList().leftPop(BUILD_QUEUE_KEY);
+        if (taskIdStr == null) {
+            log.debug("队列为空，无任务处理");
+            return;
+        }
+
+        Long taskId = Long.parseLong(taskIdStr);
+        log.info("开始处理构建任务: taskId={}", taskId);
+
+        BuildTask task = buildTaskMapper.selectById(taskId);
+        if (task == null) {
+            log.warn("构建任务不存在: taskId={}", taskId);
+            return;
+        }
+
+        AppInfo appInfo = appInfoMapper.selectById(task.getAppId());
+        if (appInfo == null) {
+            log.warn("应用不存在: appId={}", task.getAppId());
+            updateTaskStatus(task, BuildTask.Status.FAILED, "应用不存在");
+            return;
+        }
+
+        executeBuild(task, appInfo);
     }
 
     /**
