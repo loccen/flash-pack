@@ -12,13 +12,11 @@ spring:
     password: mysql_ibpGxa
     driver-class-name: com.mysql.cj.jdbc.Driver
   
-  # SQL 初始化配置
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
-      continue-on-error: true
+  # Flyway 数据库迁移配置
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
   
   # Redis 配置
   data:
