@@ -10,7 +10,9 @@ import com.flashpack.mapper.BuildTaskMapper;
 import com.flashpack.websocket.BuildLogWebSocketHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -46,6 +48,9 @@ public class DockerBuildService {
     private final BuildLogWebSocketHandler webSocketHandler;
     private final StringRedisTemplate redisTemplate;
 
+    @Autowired
+    private ApplicationContext applicationContext;
+
     @Value("${flashpack.docker.builder-image}")
     private String builderImage;
 
@@ -78,8 +83,8 @@ public class DockerBuildService {
         redisTemplate.opsForList().rightPush(BUILD_QUEUE_KEY, task.getId().toString());
         log.info("构建任务已加入队列: taskId={}, appId={}", task.getId(), appInfo.getId());
 
-        // 异步启动消费
-        processNextTask();
+        // 通过代理对象异步启动消费，避免自调用导致 @Async 失效
+        applicationContext.getBean(DockerBuildService.class).processNextTask();
 
         return task.getId();
     }
