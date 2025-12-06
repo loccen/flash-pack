@@ -92,9 +92,10 @@ public class KeystoreService {
         Path keystorePath = tempDir.resolve("keystore.jks");
 
         try {
-            // 调用 keytool 生成证书
+            // 调用 keytool 生成证书（使用 PKCS12 格式以确保跨平台兼容）
             ProcessBuilder pb = new ProcessBuilder(
                     "keytool", "-genkeypair",
+                    "-storetype", "PKCS12",
                     "-keystore", keystorePath.toString(),
                     "-storepass", storePassword,
                     "-keypass", keyPassword,

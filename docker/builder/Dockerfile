@@ -1,8 +1,11 @@
 # ============================================
 # FlashPack APK Builder Docker Image
+# 
+# 必须使用 linux/amd64 平台，因为 Android SDK 工具
+# （如 AAPT2）只有 x86_64 版本
 # ============================================
 
-FROM ubuntu:22.04
+FROM --platform=linux/amd64 ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Shanghai
@@ -17,12 +20,8 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
-# 动态设置 JAVA_HOME（支持 amd64 和 arm64）
-RUN JAVA_DIR=$(ls -d /usr/lib/jvm/java-17-openjdk-* 2>/dev/null | head -1) && \
-    echo "export JAVA_HOME=$JAVA_DIR" >> /etc/profile && \
-    echo "export PATH=\$JAVA_HOME/bin:\$PATH" >> /etc/profile
-
-ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64
+# 设置 JAVA_HOME (amd64 平台)
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 ENV PATH=$JAVA_HOME/bin:$PATH
 
 # ============================================
@@ -40,10 +39,8 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools && \
     mv $ANDROID_HOME/cmdline-tools/cmdline-tools $ANDROID_HOME/cmdline-tools/latest && \
     rm cmdline-tools.zip
 
-# 动态获取 JAVA_HOME 并安装 SDK
-RUN export JAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* 2>/dev/null | head -1) && \
-    export PATH=$JAVA_HOME/bin:$PATH && \
-    yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true && \
+# 接受许可并安装 SDK 组件
+RUN yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true && \
     $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
     "platform-tools" \
     "platforms;android-34" \
@@ -68,7 +65,7 @@ RUN cd /tmp && \
 ENV APKTOOL_VERSION=2.9.3
 
 RUN wget -q https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VERSION}/apktool_${APKTOOL_VERSION}.jar -O /usr/local/bin/apktool.jar && \
-    printf '#!/bin/bash\nexport JAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* 2>/dev/null | head -1)\nexport PATH=$JAVA_HOME/bin:$PATH\njava -jar /usr/local/bin/apktool.jar "$@"\n' > /usr/local/bin/apktool && \
+    printf '#!/bin/bash\njava -jar /usr/local/bin/apktool.jar "$@"\n' > /usr/local/bin/apktool && \
     chmod +x /usr/local/bin/apktool
 
 # ============================================
@@ -84,9 +81,7 @@ COPY docker/builder/build.sh /usr/local/bin/build.sh
 RUN chmod +x /usr/local/bin/build.sh
 
 # 预编译模板 APK
-RUN export JAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* 2>/dev/null | head -1) && \
-    export PATH=$JAVA_HOME/bin:$PATH && \
-    cd /android-template && \
+RUN cd /android-template && \
     gradle wrapper --gradle-version=${GRADLE_VERSION} --distribution-type=bin && \
     chmod +x ./gradlew && \
     ./gradlew assembleRelease --no-daemon || echo "预编译完成"

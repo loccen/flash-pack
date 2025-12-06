@@ -176,6 +176,7 @@ if [ ! -f "$KEYSTORE_FILE" ]; then
     
     keytool -genkeypair \
         -v \
+        -storetype PKCS12 \
         -keystore "$KEYSTORE_FILE" \
         -alias "$KEY_ALIAS" \
         -keyalg RSA \
