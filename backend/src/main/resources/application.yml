@@ -7,17 +7,25 @@ spring:
   
   # 数据源配置
   datasource:
-    url: jdbc:mysql://localhost:3306/flashpack?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://192.168.31.89:33006/flashpack?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
     username: root
-    password: ${MYSQL_PASSWORD:root}
+    password: mysql_ibpGxa
     driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  # SQL 初始化配置
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      continue-on-error: true
   
   # Redis 配置
   data:
     redis:
-      host: localhost
-      port: 6379
-      password: ${REDIS_PASSWORD:}
+      host: 192.168.31.89
+      port: 16379
+      password: redis_cnbxYJ
       database: 0
   
   # 文件上传配置
@@ -36,9 +44,9 @@ mybatis-plus:
 
 # MinIO 配置
 minio:
-  endpoint: http://localhost:9000
-  access-key: ${MINIO_ACCESS_KEY:minioadmin}
-  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  endpoint: http://192.168.31.89:9000
+  access-key: minio_mZZNC5
+  secret-key: minio_A3KBFb
   bucket:
     keystore: flashpack-keystore
     apk: flashpack-apk
@@ -63,7 +71,7 @@ flashpack:
   
   # JWT 配置
   jwt:
-    secret: ${JWT_SECRET:FlashPackJwtSecret2024!}
+    secret: FlashPackJwtSecret2024!
     expiration: 86400000  # 24 小时
 
 # 日志配置

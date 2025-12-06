@@ -64,7 +64,7 @@ public class NpmShardService {
         AppConfigShard shard = shardMapper.selectOne(
                 new LambdaQueryWrapper<AppConfigShard>()
                         .eq(AppConfigShard::getStatus, AppConfigShard.Status.ACTIVE)
-                        .lt(AppConfigShard::getAppCount, AppConfigShard::getMaxAppCount)
+                        .lt(AppConfigShard::getAppCount, shardSize)
                         .orderByAsc(AppConfigShard::getShardId)
                         .last("LIMIT 1"));
 
