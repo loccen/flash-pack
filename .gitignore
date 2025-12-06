@@ -1,0 +1,39 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Build
+target/
+build/
+dist/
+node_modules/
+
+# Logs
+*.log
+logs/
+
+# Temp files
+*.tmp
+*.temp
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker temporary files
+docker/builder/workspace/
+docker/npm-publisher/workspace/
+
+# OSS/MinIO local storage
+storage/
+
+# Android build artifacts
+*.apk
+*.aab
+*.jks
+
+# iOS artifacts
+*.mobileconfig.signed

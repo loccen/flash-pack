@@ -1,0 +1,73 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: flashpack-backend
+  
+  # 数据源配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/flashpack?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      database: 0
+  
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.flashpack.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# MinIO 配置
+minio:
+  endpoint: http://localhost:9000
+  access-key: ${MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${MINIO_SECRET_KEY:minioadmin}
+  bucket:
+    keystore: flashpack-keystore
+    apk: flashpack-apk
+    icon: flashpack-icon
+
+# FlashPack 业务配置
+flashpack:
+  # AES 加密密钥 (生产环境请更换)
+  aes-secret: FlashPack@2024SecretKey!
+  
+  # Docker 构建配置
+  docker:
+    builder-image: flashpack-builder:latest
+    workspace: /tmp/flashpack/workspace
+    timeout-seconds: 300
+  
+  # NPM 分片配置
+  npm:
+    scope: "@flashpack666"
+    shard-size: 500
+    registry: https://registry.npmjs.org/
+  
+  # JWT 配置
+  jwt:
+    secret: ${JWT_SECRET:FlashPackJwtSecret2024!}
+    expiration: 86400000  # 24 小时
+
+# 日志配置
+logging:
+  level:
+    com.flashpack: DEBUG
+    org.springframework.web: INFO
