@@ -56,7 +56,6 @@ public class DockerBuildService {
     private int timeoutSeconds;
 
     private static final String BUILD_QUEUE_KEY = "flashpack:build:queue";
-    private static final String TEMPLATE_APK_PATH = "templates/template.apk";
 
     /**
      * 提交构建任务到队列
@@ -229,19 +228,13 @@ public class DockerBuildService {
 
     /**
      * 准备工作目录
+     * 注意：模板 APK 在 Docker 镜像内部，不需要在本地准备
      */
     private Path prepareWorkspace(AppInfo appInfo) {
         String workDirName = appInfo.getUuid() + "_" + IdUtil.fastSimpleUUID();
         Path workDir = Path.of(workspacePath, "build", workDirName);
         FileUtil.mkdir(workDir.toFile());
         FileUtil.mkdir(workDir.resolve("output").toFile());
-
-        // 复制模板 APK
-        Path templatePath = Path.of(workspacePath, TEMPLATE_APK_PATH);
-        if (!Files.exists(templatePath)) {
-            throw new RuntimeException("模板 APK 不存在: " + templatePath);
-        }
-        FileUtil.copy(templatePath.toFile(), workDir.resolve("template.apk").toFile(), true);
 
         log.info("工作目录已准备: {}", workDir);
         return workDir;
