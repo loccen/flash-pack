@@ -32,6 +32,9 @@ public class BuildTaskRecoveryService {
     // 任务超时时间（分钟）
     private static final int TASK_TIMEOUT_MINUTES = 10;
 
+    // 心跳超时时间（秒）- 如果心跳超过这个时间没更新，认为任务已死
+    private static final int HEARTBEAT_TIMEOUT_SECONDS = 60;
+
     /**
      * 后端启动时恢复未完成的任务
      */
@@ -84,13 +87,28 @@ public class BuildTaskRecoveryService {
     }
 
     /**
-     * 定时检查超时任务（每分钟执行一次）
+     * 定时检查超时和心跳丢失的任务（每30秒执行一次）
      */
-    @Scheduled(fixedRate = 60000)
+    @Scheduled(fixedRate = 30000)
     public void checkTimeoutTasks() {
-        LocalDateTime timeoutThreshold = LocalDateTime.now().minusMinutes(TASK_TIMEOUT_MINUTES);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime timeoutThreshold = now.minusMinutes(TASK_TIMEOUT_MINUTES);
+        LocalDateTime heartbeatThreshold = now.minusSeconds(HEARTBEAT_TIMEOUT_SECONDS);
 
-        // 查找超时的 RUNNING 任务
+        // 1. 查找心跳超时的任务（任务应该每30秒更新心跳）
+        List<BuildTask> heartbeatLostTasks = buildTaskMapper.selectList(
+                new LambdaQueryWrapper<BuildTask>()
+                        .eq(BuildTask::getStatus, BuildTask.Status.RUNNING)
+                        .isNotNull(BuildTask::getHeartbeatAt)
+                        .lt(BuildTask::getHeartbeatAt, heartbeatThreshold));
+
+        for (BuildTask task : heartbeatLostTasks) {
+            log.warn("发现心跳丢失的任务: taskId={}, appId={}, lastHeartbeat={}",
+                    task.getId(), task.getAppId(), task.getHeartbeatAt());
+            markTaskAsFailed(task, "构建进程异常终止（心跳丢失）");
+        }
+
+        // 2. 查找总超时的任务（无论心跳状态）
         List<BuildTask> timeoutTasks = buildTaskMapper.selectList(
                 new LambdaQueryWrapper<BuildTask>()
                         .eq(BuildTask::getStatus, BuildTask.Status.RUNNING)

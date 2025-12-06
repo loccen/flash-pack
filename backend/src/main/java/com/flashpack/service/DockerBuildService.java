@@ -148,9 +148,11 @@ public class DockerBuildService {
     public void executeBuild(BuildTask task, AppInfo appInfo) {
         log.info("开始执行构建: taskId={}, appUuid={}", task.getId(), appInfo.getUuid());
 
-        // 更新任务状态
+        // 更新任务状态并初始化心跳
+        LocalDateTime now = LocalDateTime.now();
         task.setStatus(BuildTask.Status.RUNNING);
-        task.setStartedAt(LocalDateTime.now());
+        task.setStartedAt(now);
+        task.setHeartbeatAt(now);
         buildTaskMapper.updateById(task);
 
         // 发送 WebSocket 消息
@@ -392,10 +394,11 @@ public class DockerBuildService {
     }
 
     /**
-     * 更新任务进度
+     * 更新任务进度（同时更新心跳）
      */
     private void updateProgress(BuildTask task, int progress) {
         task.setProgress(progress);
+        task.setHeartbeatAt(LocalDateTime.now());
         buildTaskMapper.updateById(task);
     }
 

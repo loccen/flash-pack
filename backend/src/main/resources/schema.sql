@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS build_task (
     output_path VARCHAR(512) COMMENT '输出文件路径',
     started_at DATETIME COMMENT '开始时间',
     finished_at DATETIME COMMENT '完成时间',
+    heartbeat_at DATETIME COMMENT '心跳时间',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     INDEX idx_app_id (app_id),
     INDEX idx_status (status),

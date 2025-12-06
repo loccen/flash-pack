@@ -60,6 +60,11 @@ public class BuildTask {
      */
     private LocalDateTime finishedAt;
 
+    /**
+     * 心跳时间（任务运行时每30秒更新一次）
+     */
+    private LocalDateTime heartbeatAt;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 
