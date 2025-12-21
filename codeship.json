@@ -1,187 +1,272 @@
 {
-  "name": "flash-pack",
-  "version": "1.0.0",
-  "description": "FlashPack H5一键封装平台 - 将H5网址封装为Android APK和iOS WebClip",
-  "author": "FlashPack Team",
-  "configSchema": {
-    "groups": [
-      { "key": "database", "label": "数据库配置", "order": 1, "collapsed": false },
-      { "key": "redis", "label": "Redis 缓存配置", "order": 2, "collapsed": false },
-      { "key": "minio", "label": "MinIO 对象存储配置", "order": 3, "collapsed": false },
-      { "key": "security", "label": "安全配置", "order": 4, "collapsed": false },
-      { "key": "npm", "label": "NPM 分发配置", "order": 5, "collapsed": true }
-    ],
-    "fields": [
-      {
-        "key": "DB_HOST",
-        "label": "数据库地址",
-        "type": "string",
-        "required": true,
-        "default": "mysql",
-        "description": "MySQL 数据库服务器地址",
-        "group": "database"
-      },
-      {
-        "key": "DB_PORT",
-        "label": "数据库端口",
-        "type": "number",
-        "required": false,
-        "default": 3306,
-        "group": "database"
-      },
-      {
-        "key": "DB_NAME",
-        "label": "数据库名",
-        "type": "string",
-        "required": true,
-        "default": "flashpack",
-        "description": "MySQL 数据库名称",
-        "group": "database"
-      },
-      {
-        "key": "DB_USER",
-        "label": "数据库用户名",
-        "type": "string",
-        "required": true,
-        "default": "root",
-        "group": "database"
-      },
-      {
-        "key": "DB_PASSWORD",
-        "label": "数据库密码",
-        "type": "password",
-        "required": true,
-        "description": "MySQL 数据库密码",
-        "group": "database"
-      },
-      {
-        "key": "REDIS_HOST",
-        "label": "Redis 地址",
-        "type": "string",
-        "required": true,
-        "default": "redis",
-        "description": "Redis 服务器地址",
-        "group": "redis"
-      },
-      {
-        "key": "REDIS_PORT",
-        "label": "Redis 端口",
-        "type": "number",
-        "required": false,
-        "default": 6379,
-        "group": "redis"
-      },
-      {
-        "key": "REDIS_PASSWORD",
-        "label": "Redis 密码",
-        "type": "password",
-        "required": false,
-        "description": "Redis 访问密码（可选）",
-        "group": "redis"
-      },
-      {
-        "key": "REDIS_DATABASE",
-        "label": "Redis 数据库编号",
-        "type": "number",
-        "required": false,
-        "default": 0,
-        "group": "redis"
-      },
-      {
-        "key": "MINIO_ENDPOINT",
-        "label": "MinIO 端点地址",
-        "type": "string",
-        "required": true,
-        "default": "http://minio:9000",
-        "description": "MinIO 服务端点URL",
-        "group": "minio"
-      },
-      {
-        "key": "MINIO_ACCESS_KEY",
-        "label": "MinIO Access Key",
-        "type": "password",
-        "required": true,
-        "description": "MinIO 访问密钥",
-        "group": "minio"
-      },
-      {
-        "key": "MINIO_SECRET_KEY",
-        "label": "MinIO Secret Key",
-        "type": "password",
-        "required": true,
-        "description": "MinIO 秘密密钥",
-        "group": "minio"
-      },
-      {
-        "key": "MINIO_BUCKET_KEYSTORE",
-        "label": "Keystore 存储桶",
-        "type": "string",
-        "required": false,
-        "default": "flashpack-keystore",
-        "description": "存放签名证书的桶名称",
-        "group": "minio"
-      },
-      {
-        "key": "MINIO_BUCKET_APK",
-        "label": "APK 存储桶",
-        "type": "string",
-        "required": false,
-        "default": "flashpack-apk",
-        "description": "存放构建产物的桶名称",
-        "group": "minio"
-      },
-      {
-        "key": "MINIO_BUCKET_ICON",
-        "label": "Icon 存储桶",
-        "type": "string",
-        "required": false,
-        "default": "flashpack-icon",
-        "description": "存放应用图标的桶名称",
-        "group": "minio"
-      },
-      {
-        "key": "AES_SECRET",
-        "label": "AES 加密密钥",
-        "type": "password",
-        "required": true,
-        "description": "用于加密敏感数据的AES密钥（建议32位）",
-        "group": "security"
-      },
-      {
-        "key": "JWT_SECRET",
-        "label": "JWT 签名密钥",
-        "type": "password",
-        "required": true,
-        "description": "用于JWT令牌签名的密钥",
-        "group": "security"
-      },
-      {
-        "key": "JWT_EXPIRATION",
-        "label": "JWT 过期时间",
-        "type": "number",
-        "required": false,
-        "default": 86400000,
-        "description": "JWT令牌过期时间（毫秒），默认24小时",
-        "group": "security"
-      },
-      {
-        "key": "NPM_SCOPE",
-        "label": "NPM 作用域",
-        "type": "string",
-        "required": false,
-        "default": "@flashpack",
-        "description": "NPM 包发布作用域",
-        "group": "npm"
-      },
-      {
-        "key": "NPM_REGISTRY",
-        "label": "NPM 仓库地址",
-        "type": "string",
-        "required": false,
-        "default": "https://registry.npmjs.org/",
-        "description": "NPM 包发布仓库地址",
-        "group": "npm"
-      }
-    ]
-  }
+    "name": "flash-pack",
+    "version": "1.0.0",
+    "description": "FlashPack H5一键封装平台 - 将H5网址封装为Android APK和iOS WebClip",
+    "author": "FlashPack Team",
+    "configSchema": {
+        "groups": [
+            {
+                "key": "ports",
+                "label": "端口配置",
+                "order": 1,
+                "collapsed": false
+            },
+            {
+                "key": "database",
+                "label": "数据库配置",
+                "order": 2,
+                "collapsed": false
+            },
+            {
+                "key": "redis",
+                "label": "Redis 缓存配置",
+                "order": 3,
+                "collapsed": false
+            },
+            {
+                "key": "minio",
+                "label": "MinIO 对象存储配置",
+                "order": 4,
+                "collapsed": false
+            },
+            {
+                "key": "security",
+                "label": "安全配置",
+                "order": 5,
+                "collapsed": false
+            },
+            {
+                "key": "npm",
+                "label": "NPM 分发配置",
+                "order": 6,
+                "collapsed": true
+            }
+        ],
+        "fields": [
+            {
+                "key": "FRONTEND_PORT",
+                "label": "前端端口",
+                "type": "number",
+                "required": false,
+                "default": 80,
+                "description": "前端服务对外暴露的端口",
+                "group": "ports"
+            },
+            {
+                "key": "BACKEND_PORT",
+                "label": "后端端口",
+                "type": "number",
+                "required": false,
+                "default": 8080,
+                "description": "后端API服务对外暴露的端口",
+                "group": "ports"
+            },
+            {
+                "key": "MYSQL_PORT",
+                "label": "MySQL 端口",
+                "type": "number",
+                "required": false,
+                "default": 3306,
+                "description": "MySQL 数据库对外暴露的端口",
+                "group": "ports"
+            },
+            {
+                "key": "REDIS_EXPOSE_PORT",
+                "label": "Redis 端口",
+                "type": "number",
+                "required": false,
+                "default": 6379,
+                "description": "Redis 服务对外暴露的端口",
+                "group": "ports"
+            },
+            {
+                "key": "MINIO_API_PORT",
+                "label": "MinIO API 端口",
+                "type": "number",
+                "required": false,
+                "default": 9000,
+                "description": "MinIO API 对外暴露的端口",
+                "group": "ports"
+            },
+            {
+                "key": "MINIO_CONSOLE_PORT",
+                "label": "MinIO 控制台端口",
+                "type": "number",
+                "required": false,
+                "default": 9001,
+                "description": "MinIO 控制台对外暴露的端口",
+                "group": "ports"
+            },
+            {
+                "key": "DB_HOST",
+                "label": "数据库地址",
+                "type": "string",
+                "required": true,
+                "default": "mysql",
+                "description": "MySQL 数据库服务器地址",
+                "group": "database"
+            },
+            {
+                "key": "DB_PORT",
+                "label": "数据库端口",
+                "type": "number",
+                "required": false,
+                "default": 3306,
+                "group": "database"
+            },
+            {
+                "key": "DB_NAME",
+                "label": "数据库名",
+                "type": "string",
+                "required": true,
+                "default": "flashpack",
+                "description": "MySQL 数据库名称",
+                "group": "database"
+            },
+            {
+                "key": "DB_USER",
+                "label": "数据库用户名",
+                "type": "string",
+                "required": true,
+                "default": "root",
+                "group": "database"
+            },
+            {
+                "key": "DB_PASSWORD",
+                "label": "数据库密码",
+                "type": "password",
+                "required": true,
+                "description": "MySQL 数据库密码",
+                "group": "database"
+            },
+            {
+                "key": "REDIS_HOST",
+                "label": "Redis 地址",
+                "type": "string",
+                "required": true,
+                "default": "redis",
+                "description": "Redis 服务器地址",
+                "group": "redis"
+            },
+            {
+                "key": "REDIS_PORT",
+                "label": "Redis 端口",
+                "type": "number",
+                "required": false,
+                "default": 6379,
+                "group": "redis"
+            },
+            {
+                "key": "REDIS_PASSWORD",
+                "label": "Redis 密码",
+                "type": "password",
+                "required": false,
+                "description": "Redis 访问密码（可选）",
+                "group": "redis"
+            },
+            {
+                "key": "REDIS_DATABASE",
+                "label": "Redis 数据库编号",
+                "type": "number",
+                "required": false,
+                "default": 0,
+                "group": "redis"
+            },
+            {
+                "key": "MINIO_ENDPOINT",
+                "label": "MinIO 端点地址",
+                "type": "string",
+                "required": true,
+                "default": "http://minio:9000",
+                "description": "MinIO 服务端点URL",
+                "group": "minio"
+            },
+            {
+                "key": "MINIO_ACCESS_KEY",
+                "label": "MinIO Access Key",
+                "type": "password",
+                "required": true,
+                "description": "MinIO 访问密钥",
+                "group": "minio"
+            },
+            {
+                "key": "MINIO_SECRET_KEY",
+                "label": "MinIO Secret Key",
+                "type": "password",
+                "required": true,
+                "description": "MinIO 秘密密钥",
+                "group": "minio"
+            },
+            {
+                "key": "MINIO_BUCKET_KEYSTORE",
+                "label": "Keystore 存储桶",
+                "type": "string",
+                "required": false,
+                "default": "flashpack-keystore",
+                "description": "存放签名证书的桶名称",
+                "group": "minio"
+            },
+            {
+                "key": "MINIO_BUCKET_APK",
+                "label": "APK 存储桶",
+                "type": "string",
+                "required": false,
+                "default": "flashpack-apk",
+                "description": "存放构建产物的桶名称",
+                "group": "minio"
+            },
+            {
+                "key": "MINIO_BUCKET_ICON",
+                "label": "Icon 存储桶",
+                "type": "string",
+                "required": false,
+                "default": "flashpack-icon",
+                "description": "存放应用图标的桶名称",
+                "group": "minio"
+            },
+            {
+                "key": "AES_SECRET",
+                "label": "AES 加密密钥",
+                "type": "password",
+                "required": true,
+                "description": "用于加密敏感数据的AES密钥（建议32位）",
+                "group": "security"
+            },
+            {
+                "key": "JWT_SECRET",
+                "label": "JWT 签名密钥",
+                "type": "password",
+                "required": true,
+                "description": "用于JWT令牌签名的密钥",
+                "group": "security"
+            },
+            {
+                "key": "JWT_EXPIRATION",
+                "label": "JWT 过期时间",
+                "type": "number",
+                "required": false,
+                "default": 86400000,
+                "description": "JWT令牌过期时间（毫秒），默认24小时",
+                "group": "security"
+            },
+            {
+                "key": "NPM_SCOPE",
+                "label": "NPM 作用域",
+                "type": "string",
+                "required": false,
+                "default": "@flashpack",
+                "description": "NPM 包发布作用域",
+                "group": "npm"
+            },
+            {
+                "key": "NPM_REGISTRY",
+                "label": "NPM 仓库地址",
+                "type": "string",
+                "required": false,
+                "default": "https://registry.npmjs.org/",
+                "description": "NPM 包发布仓库地址",
+                "group": "npm"
+            }
+        ]
+    }
 }
